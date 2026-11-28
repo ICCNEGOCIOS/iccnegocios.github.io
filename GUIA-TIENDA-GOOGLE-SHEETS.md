@@ -61,3 +61,14 @@ Páginas: `carrito.html`, `pedido.html`, `gracias.html` (lógica en `checkout.js
   registra pedidos en la pestaña "Pedidos", guarda constancias y responde al rastreo.
 - Después pega esa misma URL en `TRACKING_API_URL` (config.js) para que "Rastrear Pedido" funcione con los pedidos nuevos.
 - Opcional: token de apis.net.pe en `API_TOKEN` del script para validar DNI/RUC.
+
+## Inicio rediseñado y cabecera
+- Cabecera azul con buscador (sugerencias de productos mientras escribes) en todas las páginas.
+- `home.css` + `home.js`: beneficios, categorías con imagen, flyers por marca, "Así de fácil", destacados y CTA.
+- Las fotos de categorías y flyers salen de tus productos (columna IMAGEN de la hoja).
+- Flyers propios: en `config.js` → `HOME_FLYERS` pon tu imagen en `image` (ej. `assets/home/flyer-mobil.jpg`, 1200×800).
+- Fotos de los 4 pasos "Así de fácil": `assets/home/paso-1.jpg` … `paso-4.jpg` (si no existen se ve un diseño de respaldo).
+
+## DNI / RUC (Decolecta)
+El token está en `apps-script-tienda.gs` (solo del lado del servidor). Tras pegar el script y crear "Nueva versión",
+ejecuta la función `probarApis` en el editor para comprobar que responde.

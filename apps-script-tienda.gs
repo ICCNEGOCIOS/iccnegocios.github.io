@@ -14,19 +14,21 @@
       → Versión: "Nueva versión" → Implementar. (La URL NO cambia.)
       Si te pide permisos (Drive, Gmail, Hojas), acéptalos.
    3. En config.js, pega la MISMA URL en TRACKING_API_URL (rastreo de pedidos).
-   4. Para validar DNI/RUC: crea una cuenta gratis en apis.net.pe (o decolecta.com),
-      copia tu token y pégalo en API_TOKEN abajo. Sin token todo sigue funcionando:
-      el cliente completa sus datos a mano.
+   4. DNI/RUC: usa Decolecta (token en API_TOKEN). Para comprobar que funciona, elige la función
+      "probarApis" en el editor, pulsa Ejecutar y revisa el Registro de ejecución. Si falla,
+      el cliente igual puede completar sus datos a mano.
    ============================================================ */
 const PESTANAS_CATALOGO = ['MOBIL', 'SHELL', 'CASTROL', 'VISTONY', 'HYUNDAI', 'Catálogo_Referencia'];
 const HOJA_PEDIDOS = 'Pedidos';
 const CARPETA_CONSTANCIAS = 'Constancias ICC';
 const ETAPAS = ['Confirmado', 'En preparación', 'En camino', 'Entregado'];
 
-// Validación de documentos (opcional). Revisa la documentación de tu proveedor si cambias de servicio.
-const API_TOKEN = '';
-const URL_DNI = 'https://api.apis.net.pe/v2/reniec/dni?numero=';
-const URL_RUC = 'https://api.apis.net.pe/v2/sunat/ruc?numero=';
+// Validación de DNI / RUC con Decolecta (https://decolecta.com). El token vive SOLO aquí, en el servidor
+// de Google: nunca se publica en tu web ni en GitHub. Si lo regeneras en Decolecta, pégalo aquí.
+const API_TOKEN = 'sk_22337.7cQ353hiw0zbdauUbu4x9GCNdLFn6MLp';
+const URL_DNI = 'https://api.decolecta.com/v1/reniec/dni?numero=';
+const URL_RUC = 'https://api.decolecta.com/v1/sunat/ruc?numero=';
+const URL_TC  = 'https://api.decolecta.com/v1/tipo-cambio/sunat';
 
 const COLUMNAS = ['Codigo', 'Nombre', 'Correo', 'Estado', 'Actualizado', 'Telefono', 'Comprobante', 'Tipo doc', 'N doc',
   'Razon social', 'Direccion fiscal', 'Metodo de pago', 'Subtotal', 'Recargo', 'Envio', 'Total', 'Entrega', 'Ubicacion',
@@ -37,6 +39,7 @@ function doGet(e) {
   const p = (e && e.parameter) || {};
   try {
     if (p.action === 'dni' || p.action === 'ruc') return json(consultarDocumento(p.action, String(p.num || '')));
+    if (p.action === 'tc') return json(tipoCambio());
     if (p.codigo) return json(rastrear(p.codigo, p.correo));
     return json(catalogo());
   } catch (err) { return json({ error: String(err) }); }
@@ -133,22 +136,47 @@ function guardarConstancia(d) {
   return { ok: false, error: 'pedido_no_encontrado' };
 }
 
-/* ---------------- 4. DNI / RUC (opcional) ---------------- */
+/* ---------------- 4. DNI / RUC / Tipo de cambio (Decolecta) ---------------- */
+function llamarDecolecta(url) {
+  const resp = UrlFetchApp.fetch(url, { muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + API_TOKEN, 'Content-Type': 'application/json' } });
+  return { code: resp.getResponseCode(), body: resp.getContentText() };
+}
+
 function consultarDocumento(tipo, num) {
   if (!API_TOKEN) return { ok: false, error: 'sin_token' };
   if (tipo === 'dni' && !/^\d{8}$/.test(num)) return { ok: false, error: 'dni_invalido' };
   if (tipo === 'ruc' && !/^\d{11}$/.test(num)) return { ok: false, error: 'ruc_invalido' };
-  const resp = UrlFetchApp.fetch((tipo === 'dni' ? URL_DNI : URL_RUC) + num, {
-    muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + API_TOKEN, Referer: 'https://apis.net.pe/' } });
-  if (resp.getResponseCode() !== 200) return { ok: false, error: 'consulta_' + resp.getResponseCode() };
-  const r = JSON.parse(resp.getContentText());
+  const res = llamarDecolecta((tipo === 'dni' ? URL_DNI : URL_RUC) + num);
+  if (res.code !== 200) return { ok: false, error: 'consulta_' + res.code };
+  const r = JSON.parse(res.body);
   if (tipo === 'dni') {
-    const nombres = r.nombres || r.first_name || '';
-    const ape = r.apellidos || [r.apellidoPaterno || r.first_last_name, r.apellidoMaterno || r.second_last_name].filter(String).join(' ');
-    return nombres ? { ok: true, nombres: nombres, apellidos: ape } : { ok: false, error: 'sin_datos' };
+    const ape = [r.first_last_name, r.second_last_name].filter(String).join(' ');
+    return r.first_name ? { ok: true, nombres: r.first_name, apellidos: ape } : { ok: false, error: 'sin_datos' };
   }
-  const razon = r.razonSocial || r.razon_social || r.nombre || '';
-  return razon ? { ok: true, razon: razon, direccion: [r.direccion, r.distrito, r.provincia, r.departamento].filter(String).join(', ') } : { ok: false, error: 'sin_datos' };
+  if (!r.razon_social) return { ok: false, error: 'sin_datos' };
+  const zona = [r.distrito, r.provincia, r.departamento].filter(function (x) { return x && x !== '-'; }).join(', ');
+  return { ok: true, razon: r.razon_social, direccion: (String(r.direccion || '').trim() + (zona ? ' - ' + zona : '')).trim(),
+    estado: r.estado || '', condicion: r.condicion || '' };
+}
+
+// Tipo de cambio SUNAT (se guarda 1 hora para no gastar consultas)
+function tipoCambio() {
+  const cache = CacheService.getScriptCache(), guardado = cache.get('tc');
+  if (guardado) return JSON.parse(guardado);
+  if (!API_TOKEN) return { ok: false, error: 'sin_token' };
+  const res = llamarDecolecta(URL_TC);
+  if (res.code !== 200) return { ok: false, error: 'consulta_' + res.code };
+  const r = JSON.parse(res.body), out = { ok: true, venta: Number(r.sell_price), compra: Number(r.buy_price), fecha: r.date };
+  cache.put('tc', JSON.stringify(out), 3600);
+  return out;
+}
+
+/* PRUEBA RÁPIDA: en el editor elige "probarApis" y pulsa Ejecutar; mira el resultado en Registro de ejecución. */
+function probarApis() {
+  Logger.log('DNI  : ' + JSON.stringify(consultarDocumento('dni', '46027897')));
+  Logger.log('RUC  : ' + JSON.stringify(consultarDocumento('ruc', '20601030013')));
+  Logger.log('T.C. : ' + JSON.stringify(tipoCambio()));
 }
 
 /* ---------------- 5. Rastreo ---------------- */

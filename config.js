@@ -52,19 +52,7 @@ const SHEET_CONFIG = {
    Deja solo los que aceptas de verdad. Para agregar uno, quita las // de su línea.
    Opciones: yape, plin, visa, mastercard, amex, diners, bcp, bbva, interbank, scotiabank, transfer
    ============================================================ */
-const PAYMENT_METHODS = [
-  'yape',
-  'plin',
-  'visa',
-  // 'mastercard',
-  // 'amex',
-  // 'diners',
-  // 'bcp',
-  // 'bbva',
-  // 'interbank',
-  // 'scotiabank',
-  'transfer'
-];
+const PAYMENT_METHODS = ['yape', 'bcp', 'bbva', 'visa', 'mastercard', 'amex', 'diners'];
 
 
 /* ============================================================
@@ -77,13 +65,17 @@ const CHECKOUT = {
   // Yape: número y la imagen de tu código QR (guárdala en assets/yape-qr.png)
   YAPE_NUMBER: "962223354",
   YAPE_QR: "assets/yape-qr.png",
-  PLIN_NUMBER: "",            // opcional: si también recibes por Plin, escribe el número
+  PLIN_NUMBER: "",
+  // Logos de tarjetas que muestras (quita las que no aceptes)
+  CARD_BRANDS: ["visa", "mastercard", "amex", "diners"],            // opcional: si también recibes por Plin, escribe el número
 
-  // Cuentas para transferencia. Completa number/cci/holder; las que dejes
-  // sin número NO se muestran. Quita o agrega bancos (bcp, interbank, scotiabank, bbva).
+  // Cuentas para transferencia (solo BCP y BBVA). Agrega "holder" (titular) si quieres que se muestre.
+  // Las cuentas sin número NO se muestran. currency: PEN o USD.
   BANK_ACCOUNTS: [
-    { bank: "bcp",       name: "BCP",       type: "Cuenta corriente soles", number: "", cci: "", holder: "" },
-    { bank: "interbank", name: "Interbank", type: "Cuenta corriente soles", number: "", cci: "", holder: "" }
+    { bank: "bcp",  name: "BCP",  type: "Cuenta en soles",   currency: "PEN", number: "193 9881894 008",      cci: "002 193 009881894008 16", holder: "" },
+    { bank: "bcp",  name: "BCP",  type: "Cuenta en dólares", currency: "USD", number: "193 9866024 116",      cci: "002 193 009866024116 11", holder: "" },
+    { bank: "bbva", name: "BBVA", type: "Cuenta en soles",   currency: "PEN", number: "0011 0163 0100059441", cci: "011 163 000100059441 34", holder: "" },
+    { bank: "bbva", name: "BBVA", type: "Cuenta en dólares", currency: "USD", number: "0011 0163 0100059468", cci: "011 163 000100059468 37", holder: "" }
   ],
 
   // Delivery en Lima y Callao: gratis desde FREE_FROM. Si pides menos,
@@ -96,5 +88,22 @@ const CHECKOUT = {
     address: "Av. Aviación 1240, La Victoria, Lima – Perú",
     hours: "Lun–Vie 9:00 a.m. – 6:00 p.m. · Sáb 9:00 a.m. – 1:00 p.m."
   },
-  AGENCIAS: ["Olva Courier", "Shalom", "Cruz del Sur", "Otra (la indico en las referencias)"]
+  AGENCIAS: ["Olva Courier", "Shalom", "Cruz del Sur", "Otra"]
 };
+
+
+/* ============================================================
+   INICIO — flyers por marca
+   Los 5 recuadros grandes del inicio. Cada uno puede usar TU imagen:
+   pon la ruta en "image" (ej. "assets/home/flyer-mobil.jpg", ideal 1200×800)
+   y se mostrará tu diseño completo. Si "image" está vacío, se dibuja
+   un flyer automático con las fotos de los productos de esa marca.
+   El primero es el grande. "brand" debe coincidir con la marca de tu hoja.
+   ============================================================ */
+const HOME_FLYERS = [
+  { brand: "MOBIL",         kicker: "Tecnología",  title: "para tu motor",   sub: "Delvac · Mobil 1 · Mobil Super",  c1: "#0a2a5e", c2: "#d1202f", image: "" },
+  { brand: "SHELL",         kicker: "Energía",     title: "en movimiento",   sub: "Helix · Rimula · Spirax",         c1: "#7a1212", c2: "#f5b400", image: "" },
+  { brand: "CASTROL",       kicker: "Potencia",    title: "en cada arranque", sub: "GTX · Magnatec · Vecton",        c1: "#0b5d3b", c2: "#0f9d58", image: "" },
+  { brand: "VISTONY",       kicker: "Orgullo",     title: "peruano",         sub: "Blindax · Forza · Raygold",       c1: "#0b3b6f", c2: "#159de0", image: "" },
+  { brand: "HYUNDAI XTEER", kicker: "Ingeniería",  title: "coreana",         sub: "Gasolina, diésel y transmisión",  c1: "#102a6b", c2: "#3d78f0", image: "" }
+];

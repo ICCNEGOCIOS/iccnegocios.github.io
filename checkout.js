@@ -10,7 +10,8 @@ const CK_KEY = 'icc_checkout_v1', ORDER_KEY = 'icc_last_order_v1';
 const round2 = n => Math.round(n * 100) / 100;
 const fmtDate = iso => { const d = new Date(iso + 'T12:00:00'); const s = d.toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' }); return s.charAt(0).toUpperCase() + s.slice(1); };
 const PAGOS = { wallet: 'Billetera digital (Yape)', transfer: 'Transferencia bancaria', card: 'Tarjeta de crédito o débito' };
-const bankKeys = () => (CHECKOUT.BANK_ACCOUNTS || []).map(b => b.bank);
+const bankKeys = () => [...new Set((CHECKOUT.BANK_ACCOUNTS || []).map(b => b.bank))];
+const cardKeys = () => CHECKOUT.CARD_BRANDS || ['visa', 'mastercard', 'amex', 'diners'];
 const thumb = (p, s = 40) => svgIcon(p.icon, s) + (p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '');
 
 /* ---------- Carrito ---------- */
@@ -47,7 +48,7 @@ function renderCart() {
     <aside class="ck-panel ck-sum">
       <h2>Subtotal</h2>
       ${quote ? '<p class="ck-warn">Hay productos por cotizar. Escríbenos por WhatsApp para completar tu pedido.</p>' : `
-      <div class="ck-payrow"><div><b class="blue">Pago con Tarjeta</b><div class="ck-logos">${payLogos(['visa', 'mastercard', 'amex', 'diners'], 'xs')}</div></div><strong class="blue">${money(sub + fee)}</strong></div>
+      <div class="ck-payrow"><div><b class="blue">Pago con Tarjeta</b><div class="ck-logos">${payLogos(cardKeys(), 'xs')}</div></div><strong class="blue">${money(sub + fee)}</strong></div>
       <div class="ck-payrow"><div><b class="red">Transferencia / Yape</b><div class="ck-logos">${payLogos([...bankKeys(), 'yape'], 'xs')}</div></div><strong class="red">${money(sub)}</strong></div>`}
       <a class="ck-btn ck-btn-block ${quote ? 'disabled' : ''}" href="${quote ? '#' : 'pedido.html'}">Finalizar compra</a>
       <a class="ck-link" href="tienda.html">🛍 Ver más productos</a>
@@ -56,7 +57,7 @@ function renderCart() {
 }
 
 /* ---------- Pedido: estado ---------- */
-const blank = () => ({ tipo: 'boleta', id: { email: '', tel: '', tdoc: 'DNI', doc: '', nombres: '', apellidos: '', razon: '', dirFiscal: '', ok: false }, ent: { modo: '', dir: '', ref: '', fecha: '', recibe: 'yo', oNombre: '', oTel: '', agencia: '' }, pago: '', done: [false, false, false, false], cur: 0, terms: false });
+const blank = () => ({ tipo: 'boleta', id: { email: '', tel: '', tdoc: 'DNI', doc: '', nombres: '', apellidos: '', razon: '', dirFiscal: '', ok: false }, ent: { modo: '', dir: '', ref: '', fecha: '', recibe: 'yo', oNombre: '', oDni: '', oTel: '', agencia: '', agenciaOtra: '' }, pago: '', done: [false, false, false, false], cur: 0, terms: false });
 let S = blank(), editLoc = false, loc = getLoc(), busy = false;
 try { const r = JSON.parse(sessionStorage.getItem(CK_KEY) || 'null'); if (r) S = Object.assign(blank(), r); } catch (e) {}
 const persist = () => { try { sessionStorage.setItem(CK_KEY, JSON.stringify(S)); } catch (e) {} };
@@ -130,8 +131,10 @@ function secEntrega() {
     <div class="ck-locform"><label class="ck-field"><span>Departamento</span><select id="l-dep"><option value="">Elige…</option>${DEPARTAMENTOS.map(d => `<option ${d === loc.dep ? 'selected' : ''}>${d}</option>`).join('')}</select></label>
     ${metro() ? `<label class="ck-field"><span>Distrito</span><select id="l-dist"><option value="">Elige…</option>${dists.map(d => `<option ${d === loc.dist ? 'selected' : ''}>${d}</option>`).join('')}</select></label>` : ''}
     <button class="ck-btn ck-btn-sm" id="l-ok" ${loc.dep ? '' : 'disabled'}>Aplicar</button></div>` : '';
-  const who = `<div class="ck-who"><p>¿Quién recibirá el pedido?</p><div class="ck-radios"><label><input type="radio" name="recibe" value="yo" ${e.recibe === 'yo' ? 'checked' : ''}> Yo</label><label><input type="radio" name="recibe" value="otro" ${e.recibe === 'otro' ? 'checked' : ''}> Otra persona</label></div>
-    ${e.recibe === 'otro' ? `<div class="ck-row2">${field('ent.oNombre', 'Nombre de quien recibe *', e.oNombre)}${field('ent.oTel', 'Teléfono *', e.oTel, 'type="tel" maxlength="9"')}</div>` : ''}</div>`;
+  const fac = S.tipo === 'factura', otro = fac || e.recibe === 'otro';
+  const who = `<div class="ck-who"><p><b>${fac ? 'Datos de quien recibirá el pedido' : '¿Quién recibirá el pedido?'}</b></p>
+    ${fac ? '<p class="ck-hint">La compra es a nombre de una empresa: indícanos qué persona recibirá o recogerá el pedido.</p>' : `<div class="ck-radios"><label><input type="radio" name="recibe" value="yo" ${e.recibe === 'yo' ? 'checked' : ''}> Yo</label><label><input type="radio" name="recibe" value="otro" ${e.recibe === 'otro' ? 'checked' : ''}> Otra persona</label></div>`}
+    ${otro ? `${field('ent.oNombre', 'Nombre completo de quien recibe *', e.oNombre, 'autocomplete="off"')}<div class="ck-row2">${field('ent.oDni', `DNI${e.modo === 'recojo' ? ' *' : ' (opcional)'}`, e.oDni, 'inputmode="numeric" maxlength="8" autocomplete="off"')}${field('ent.oTel', 'Teléfono *', e.oTel, 'type="tel" inputmode="numeric" maxlength="9" autocomplete="off"')}</div>` : ''}</div>`;
   let panel = '';
   if (loc.dep && !editLoc) {
     if (e.modo === 'delivery') {
@@ -139,7 +142,8 @@ function secEntrega() {
       panel = `${field('ent.dir', 'Dirección *', e.dir, 'autocomplete="street-address" placeholder="Calle, número, urbanización"')}${field('ent.ref', 'Referencia', e.ref, 'placeholder="Frente a…, portón…"')}
         <div class="ck-opt on"><span class="ck-opt-ico">🚚</span><div><b>Delivery programado</b><small>Despacho en 24–48 h hábiles a partir de la fecha elegida.</small></div><em class="${fs.fee === 0 && !fs.tbd ? 'free' : ''}">${fs.label}</em></div>${dateSelect(false)}`;
     } else if (e.modo === 'agencia') {
-      panel = `<label class="ck-field"><span>Agencia de preferencia *</span><select data-f="ent.agencia"><option value="">Elige…</option>${CHECKOUT.AGENCIAS.map(a => `<option ${a === e.agencia ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select></label>
+      panel = `<label class="ck-field"><span>Agencia de preferencia *</span><select data-f="ent.agencia"><option value="">Elige…</option>${CHECKOUT.AGENCIAS.map(a => `<option value="${esc(a)}" ${a === e.agencia ? 'selected' : ''}>${a === 'Otra' ? 'Otra (escribir nombre)' : esc(a)}</option>`).join('')}</select></label>
+        ${e.agencia === 'Otra' ? field('ent.agenciaOtra', 'Nombre de la agencia *', e.agenciaOtra, 'placeholder="Ej.: Marvisur, Flores, Transportes…" autocomplete="off"') : ''}
         ${field('ent.dir', 'Dirección o sucursal de destino *', e.dir, 'placeholder="Ciudad, dirección o sucursal de la agencia"')}${field('ent.ref', 'Referencia', e.ref)}
         <div class="ck-opt on"><span class="ck-opt-ico">📦</span><div><b>Envío por agencia</b><small>El flete se coordina por WhatsApp y se paga en destino.</small></div><em>Flete aparte</em></div>${dateSelect(false)}`;
     } else {
@@ -148,7 +152,7 @@ function secEntrega() {
     }
   }
   const note = e.modo === 'recojo' ? `Recojos en nuestra tienda: ${esc(st.hours)}` : e.modo ? 'Te confirmaremos la entrega por WhatsApp una vez validado el pago.' : 'Te mostraremos los métodos de entrega disponibles para ti…';
-  return { sum: `<b>${e.modo === 'recojo' ? 'Recojo en tienda' : e.modo === 'agencia' ? 'Envío por agencia' : 'Delivery'}</b> · ${esc(place)}${e.modo !== 'recojo' ? `<br>${esc(e.dir)}` : ''}<br>${fmtDate(e.fecha)}`,
+  return { sum: `<b>${e.modo === 'recojo' ? 'Recojo en tienda' : e.modo === 'agencia' ? 'Envío por agencia' : 'Delivery'}</b> · ${esc(place)}${e.modo !== 'recojo' ? `<br>${esc(e.dir)}` : ''}<br>${fmtDate(e.fecha)}${(fac || e.recibe === 'otro') ? `<br>Recibe: ${esc(e.oNombre)}` : ''}`,
     form: `<div class="ck-loc"><span class="ck-loc-ico">${IC_PIN}</span><div><small>Tu ubicación</small><b>${esc(place) || 'Selecciona tu ubicación'}</b>${loc.dep && !editLoc ? '<button class="ck-edit-s" id="l-change">✎ Cambiar</button>' : ''}</div></div>
       ${locBox}
       ${loc.dep && !editLoc ? `<div class="ck-divider"><span>Métodos de entrega según tu ubicación</span></div>
@@ -158,7 +162,7 @@ function secEntrega() {
       <button class="ck-btn" data-next="2" ${loc.dep && !editLoc ? '' : 'disabled'}>Continuar ➜</button>` };
 }
 function secPago() {
-  const opts = [['wallet', 'Billetera digital', 'Yape / QR', ['yape', ...(CHECKOUT.PLIN_NUMBER ? ['plin'] : [])]], ['transfer', 'Transferencia bancaria', 'Banca móvil o web', bankKeys()], ['card', 'Tarjeta de crédito o débito', `+${CHECKOUT.CARD_FEE_PCT}% por pago con tarjeta`, ['visa', 'mastercard', 'amex', 'diners']]];
+  const opts = [['wallet', 'Billetera digital', 'Yape / QR', ['yape', ...(CHECKOUT.PLIN_NUMBER ? ['plin'] : [])]], ['transfer', 'Transferencia bancaria', 'Banca móvil o web', bankKeys()], ['card', 'Tarjeta de crédito o débito', `+${CHECKOUT.CARD_FEE_PCT}% por pago con tarjeta`, cardKeys()]];
   return { sum: `<b>${PAGOS[S.pago] || ''}</b>`,
     form: opts.map(o => `<button class="ck-pay ${S.pago === o[0] ? 'on' : ''}" data-pay="${o[0]}"><span><b>${o[1]}</b><small>${o[2]}</small></span><span class="ck-logos">${payLogos(o[3], 'xs')}</span></button>`).join('') };
 }
@@ -182,7 +186,7 @@ function renderSummary() {
     <div class="ck-line"><span>Subtotal</span><b>${money(t.sub)}</b></div>
     ${S.pago === 'card' ? `<div class="ck-line"><span>Recargo por tarjeta (${CHECKOUT.CARD_FEE_PCT}%)</span><b>${money(t.fee)}</b></div>` : ''}
     <div class="ck-line"><span>${S.ent.modo === 'recojo' ? 'Retiro en tienda' : 'Envío'}</span><b class="${t.sh.fee === 0 && !t.sh.tbd && S.ent.modo ? 'free' : ''}">${t.sh.label}</b></div>
-    <div class="ck-total"><div><b>Total a Pagar</b><div class="ck-logos">${S.pago === 'card' ? payLogos(['visa', 'mastercard', 'amex', 'diners'], 'xs') : payLogos([...bankKeys(), 'yape'], 'xs')}</div></div><strong>${all ? money(t.total) : '--'}</strong></div>
+    <div class="ck-total"><div><b>Total a Pagar</b><div class="ck-logos">${S.pago === 'card' ? payLogos(cardKeys(), 'xs') : payLogos([...bankKeys(), 'yape'], 'xs')}</div></div><strong>${all ? money(t.total) : '--'}</strong></div>
     ${t.sh.tbd ? '<p class="ck-hint">El costo de envío se coordina por WhatsApp y no está incluido en el total.</p>' : ''}
     <label class="ck-terms"><input type="checkbox" id="ck-terms" ${S.terms ? 'checked' : ''}><span>He leído y estoy de acuerdo con los <b>términos y condiciones</b> de la web.</span></label>
     <button class="ck-btn ck-btn-block" id="ck-submit" ${all && S.terms && !busy ? '' : 'disabled'}>${busy ? 'Procesando…' : 'Realizar el Pedido'}</button>`;
@@ -202,7 +206,13 @@ function validate(i) {
     if (metro() && !loc.dist) return 'Selecciona tu distrito.';
     if (e.modo !== 'recojo' && e.dir.trim().length < 6) return 'Ingresa una dirección completa.';
     if (e.modo === 'agencia' && !e.agencia) return 'Elige la agencia de envío.';
-    if (e.recibe === 'otro' && (!e.oNombre.trim() || !/^\d{9}$/.test(e.oTel))) return 'Completa el nombre y teléfono (9 dígitos) de quien recibe.';
+    if (e.modo === 'agencia' && e.agencia === 'Otra' && e.agenciaOtra.trim().length < 3) return 'Escribe el nombre de la agencia.';
+    if (fac || e.recibe === 'otro') {
+      if (e.oNombre.trim().length < 5) return 'Ingresa el nombre completo de quien recibirá el pedido.';
+      if (!/^\d{9}$/.test(e.oTel)) return 'Ingresa el teléfono (9 dígitos) de quien recibe.';
+      if (e.modo === 'recojo' && !/^\d{8}$/.test(e.oDni)) return 'Ingresa el DNI (8 dígitos) de quien recogerá el pedido.';
+      if (e.oDni && !/^\d{8}$/.test(e.oDni)) return 'El DNI debe tener 8 dígitos.';
+    }
   }
   return '';
 }
@@ -224,6 +234,7 @@ async function verifyDoc(kind, num) {
     if (kind === 'dni') { S.id.nombres = r.nombres || ''; S.id.apellidos = r.apellidos || ''; $('f-nom').value = S.id.nombres; $('f-ape').value = S.id.apellidos; ['f-nom', 'f-ape'].forEach(x => $(x).readOnly = true); }
     else { S.id.razon = r.razon || ''; S.id.dirFiscal = r.direccion || ''; $('f-razon').value = S.id.razon; $('f-dir').value = S.id.dirFiscal; ['f-razon', 'f-dir'].forEach(x => { $(x).readOnly = true; }); }
     S.id.ok = true; persist(); msg.className = 'ck-hint ok'; msg.textContent = kind === 'dni' ? '✓ Verificado en RENIEC' : '✓ Verificado en SUNAT';
+    if (kind === 'ruc' && ((r.estado && r.estado !== 'ACTIVO') || (r.condicion && r.condicion !== 'HABIDO'))) { msg.className = 'ck-hint warn'; msg.textContent = `⚠ Este RUC figura como ${r.estado || '—'} / ${r.condicion || '—'} en SUNAT. Verifica antes de continuar.`; }
   } catch (e) {
     S.id.ok = false; persist(); msg.className = 'ck-hint warn';
     msg.textContent = 'No pudimos verificar el documento automáticamente. Completa tus datos manualmente.';
@@ -238,7 +249,7 @@ function bindPedido() {
   root.addEventListener('input', e => {
     const f = e.target.dataset.f; if (!f) return;
     let v = e.target.value;
-    const digits = ['id.tel', 'ent.oTel'].includes(f) || (f === 'id.doc' && (S.tipo === 'factura' || S.id.tdoc === 'DNI'));
+    const digits = ['id.tel', 'ent.oTel', 'ent.oDni'].includes(f) || (f === 'id.doc' && (S.tipo === 'factura' || S.id.tdoc === 'DNI'));
     if (digits) { v = v.replace(/\D/g, ''); e.target.value = v; }
     setPath(f, v);
   });
@@ -246,6 +257,7 @@ function bindPedido() {
     const t = e.target;
     if (t.dataset.f === 'id.tdoc') { S.id.ok = false; S.id.doc = ''; S.id.nombres = S.id.apellidos = ''; persist(); renderSections(); }
     if (t.name === 'tipo') { S.tipo = t.value; S.id.ok = false; S.id.doc = ''; S.id.tdoc = 'DNI'; S.id.nombres = S.id.apellidos = S.id.razon = S.id.dirFiscal = ''; S.done[1] = false; persist(); }
+    if (t.dataset.f === 'ent.agencia') { S.ent.agencia = t.value; persist(); renderSections(); }
     if (t.name === 'recibe') { S.ent.recibe = t.value; persist(); renderSections(); }
     if (t.id === 'ck-terms') { S.terms = t.checked; persist(); renderSummary(); }
     if (t.id === 'l-dep') { loc.dep = t.value; loc.dist = ''; editLoc = true; renderSections(); }
@@ -276,7 +288,7 @@ function buildOrder() {
     subtotal: t.sub, recargo: t.fee, envio: t.sh.fee, envioTxt: t.sh.label, total: t.total, pagoKey: S.pago, pago: PAGOS[S.pago],
     comprobante: S.tipo === 'factura' ? 'Factura' : 'Boleta',
     cliente: { email: i.email, tel: i.tel, tdoc: S.tipo === 'factura' ? 'RUC' : i.tdoc, doc: i.doc, nombres: i.nombres, apellidos: i.apellidos, razon: i.razon, dirFiscal: i.dirFiscal, nombre: S.tipo === 'factura' ? i.razon : `${i.nombres} ${i.apellidos}`.trim() },
-    entrega: { modo: e.modo, dep: loc.dep, dist: loc.dist, dir: e.dir, ref: e.ref, fecha: e.fecha, recibe: e.recibe === 'otro' ? `${e.oNombre} (${e.oTel})` : 'El titular', agencia: e.agencia },
+    entrega: { modo: e.modo, dep: loc.dep, dist: loc.dist, dir: e.dir, ref: e.ref, fecha: e.fecha, recibe: (S.tipo === 'factura' || e.recibe === 'otro') ? `${e.oNombre} · ${e.oDni ? 'DNI ' + e.oDni + ' · ' : ''}Tel ${e.oTel}` : `El titular (${S.id.nombres} ${S.id.apellidos})`, agencia: e.agencia === 'Otra' ? e.agenciaOtra : e.agencia },
     creado: new Date().toISOString()
   };
 }
@@ -311,19 +323,24 @@ function payFlow(o) {
       <button class="ck-btn ck-btn-block" id="m-next">Continuar</button>`);
     $('m-next').onclick = () => uploadModal(o);
   } else if (o.pagoKey === 'transfer') {
-    const accs = (CHECKOUT.BANK_ACCOUNTS || []).filter(a => a.number || a.cci);
+    const accs = (CHECKOUT.BANK_ACCOUNTS || []).filter(a => a.number || a.cci), hasUsd = accs.some(a => a.currency === 'USD');
+    const card = a => `<div class="acc"><div class="acc-h">${payLogo(a.bank, 'xs')}<b>${esc(a.name)}</b><small class="${a.currency === 'USD' ? 'usd' : ''}">${esc(a.type || '')}</small></div>
+      ${a.number ? `<div class="acc-r"><span>N° de cuenta</span><b>${esc(a.number)}</b><button class="cp" data-copy="${esc(a.number.replace(/\s/g, ''))}">Copiar</button></div>` : ''}
+      ${a.cci ? `<div class="acc-r"><span>CCI</span><b>${esc(a.cci)}</b><button class="cp" data-copy="${esc(a.cci.replace(/\s/g, ''))}">Copiar</button></div>` : ''}
+      ${a.holder ? `<div class="acc-r"><span>Titular</span><b>${esc(a.holder)}</b></div>` : ''}</div>`;
     openModal(`<h2>Transferencia bancaria</h2><p class="mc">Transfiere <b class="amt-s">${money(o.total)}</b> a una de nuestras cuentas:</p>
-      ${accs.length ? accs.map(a => `<div class="acc"><div class="acc-h">${payLogo(a.bank, 'xs')}<b>${esc(a.name)}</b><small>${esc(a.type || '')}</small></div>
-        ${a.number ? `<div class="acc-r"><span>N° de cuenta</span><b>${esc(a.number)}</b><button class="cp" data-copy="${esc(a.number)}">Copiar</button></div>` : ''}
-        ${a.cci ? `<div class="acc-r"><span>CCI</span><b>${esc(a.cci)}</b><button class="cp" data-copy="${esc(a.cci)}">Copiar</button></div>` : ''}
-        ${a.holder ? `<div class="acc-r"><span>Titular</span><b>${esc(a.holder)}</b></div>` : ''}</div>`).join('') : `<p class="ck-warn">Te enviaremos los datos de la cuenta por WhatsApp.</p><a class="ck-btn ck-btn-block" target="_blank" rel="noopener" href="https://wa.me/${WSP}?text=${orderMsg(o)}">Pedir datos por WhatsApp</a>`}
+      ${accs.length ? accs.map(card).join('') : `<p class="ck-warn">Te enviaremos los datos de la cuenta por WhatsApp.</p><a class="ck-btn ck-btn-block" target="_blank" rel="noopener" href="https://wa.me/${WSP}?text=${orderMsg(o)}">Pedir datos por WhatsApp</a>`}
+      ${hasUsd ? '<p class="mc small" id="tc-note">Si pagas en dólares, coordina el monto equivalente con tu asesor por WhatsApp.</p>' : ''}
       <p class="mc small">Guarda la <b>captura o constancia</b> de tu operación y haz clic en “Continuar”.</p>
       <button class="ck-btn ck-btn-block" id="m-next">Continuar</button>`);
     $('ck-modal').querySelectorAll('[data-copy]').forEach(b => b.onclick = () => { navigator.clipboard?.writeText(b.dataset.copy); b.textContent = '¡Copiado!'; });
     $('m-next').onclick = () => uploadModal(o);
+    if (hasUsd) apiGet({ action: 'tc' }, 8000).then(r => {
+      if (r && r.ok && r.venta && $('tc-note')) $('tc-note').innerHTML = `En <b>dólares</b>: aprox. <b>US$ ${(o.total / r.venta).toFixed(2)}</b> (T.C. SUNAT venta S/ ${r.venta.toFixed(3)}). Monto referencial: confirma con tu asesor por WhatsApp.`;
+    }).catch(() => {});
   } else {
     openModal(`<h2>Pago con tarjeta</h2><p class="mc">Total a pagar con tarjeta</p><div class="mc amt">${money(o.total)}</div>
-      <div class="ck-logos center">${payLogos(['visa', 'mastercard', 'amex', 'diners'], 'xs')}</div>
+      <div class="ck-logos center">${payLogos(cardKeys(), 'xs')}</div>
       <p class="mc small">Un asesor te enviará por WhatsApp el <b>enlace de pago seguro</b> para completar tu compra.</p>
       <a class="ck-btn ck-btn-block" id="m-wa" target="_blank" rel="noopener" href="https://wa.me/${WSP}?text=${orderMsg(o)}">Continuar por WhatsApp</a>`);
     $('m-wa').onclick = () => setTimeout(() => finish(o), 400);

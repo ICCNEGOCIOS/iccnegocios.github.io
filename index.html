@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="home.css">
 </head>
 <body>
 
@@ -19,8 +20,8 @@
       <span>📍 Av. Aviación 1240, La Victoria, Lima – Perú</span>
       <span>🕒 Lun a Vie, 9:00am – 6:00pm - Sáb 9:00am – 1:00pm</span>
     </div>
+    <div class="topbar-promo">🚚 Delivery gratis desde S/ 150 en Lima y Callao</div>
     <div class="topbar-right">
-      <a href="seguimiento.html">📦 Rastrear mi pedido</a>
       <a href="tel:+51933795267">📞 933 795 267</a>
       <a href="https://www.facebook.com/p/ICC-Negocios-SAC-61559050905706/" target="_blank" rel="noopener">Facebook</a>
       <a href="https://www.tiktok.com/@iccnegocios" target="_blank" rel="noopener">TikTok</a>
@@ -29,28 +30,43 @@
 </div>
 
 <!-- HEADER -->
-<header class="site">
-  <div class="wrap nav">
+<header class="site site-v2">
+  <div class="wrap hdr-main">
+    <button class="burger" id="burger" aria-label="Menú">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
     <a href="index.html" class="brand">
       <img src="assets/logo-icc.jpeg" alt="Logo ICC Negocios S.A.C.">
       <div class="brand-name">ICC NEGOCIOS<small>Inversiones Comerciales del Centro</small></div>
     </a>
-    <nav class="navlinks">
-      <a href="index.html" data-page="index.html">Inicio</a>
-      <a href="tienda.html" data-page="tienda.html">Tienda</a>
-      <a href="nosotros.html" data-page="nosotros.html">Nosotros</a>
-      <a href="cotizar.html" data-page="cotizar.html">Cotizar</a>
-      <a href="seguimiento.html" data-page="seguimiento.html">Rastrear Pedido</a>
-      <a href="#contacto">Contacto</a>
-    </nav>
-    <div class="nav-actions">
-      <button class="icon-btn" id="cart-toggle" aria-label="Ver carrito">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+    <form class="hdr-search" id="hdr-search" action="tienda.html" method="get" role="search" autocomplete="off">
+      <input type="search" name="q" id="hdr-q" placeholder="¿Qué lubricantes buscas? Ej.: 15W-40, Mobil, ATF…" aria-label="Buscar productos">
+      <button type="submit" aria-label="Buscar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg></button>
+      <div class="hdr-suggest" id="hdr-suggest" hidden></div>
+    </form>
+    <div class="hdr-actions">
+      <a class="hdr-act" href="seguimiento.html"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span><small>Seguir mi</small><b>Pedido</b></span></a>
+      <a class="hdr-act" href="https://wa.me/51933795267?text=Hola%20ICC%20Negocios%2C%20tengo%20una%20consulta." target="_blank" rel="noopener"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.85.5 3.58 1.36 5.07L2 22l5.2-1.44a9.87 9.87 0 0 0 4.84 1.24h.01c5.46 0 9.9-4.45 9.9-9.9 0-2.65-1.03-5.13-2.9-7C17.17 3.02 14.7 2 12.04 2zm5.8 14.1c-.24.68-1.42 1.3-1.96 1.38-.5.07-1.13.1-1.82-.12-.42-.13-.96-.31-1.65-.6-2.9-1.25-4.8-4.16-4.94-4.35-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.02-2.42.27-.29.58-.36.78-.36h.56c.18 0 .42-.07.66.5.24.58.83 2.01.9 2.16.07.14.12.31.02.5-.1.19-.14.31-.29.48l-.43.5c-.14.14-.29.3-.12.58.17.29.74 1.22 1.59 1.97 1.09.97 2.01 1.27 2.3 1.41.29.14.46.12.63-.07.17-.2.73-.85.92-1.14.19-.29.38-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.7-.17 1.38z"/></svg><span><small>Escríbenos</small><b>933 795 267</b></span></a>
+      <button class="hdr-cart" id="cart-toggle" aria-label="Ver carrito">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
         <span class="cart-count" id="cart-count">0</span>
+        <span class="hdr-cart-label"><small>Mi carrito</small><b id="hdr-total">S/ 0.00</b></span>
       </button>
-      <button class="burger" id="burger" aria-label="Menú">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-      </button>
+    </div>
+  </div>
+  <div class="hdr-nav">
+    <div class="wrap">
+      <nav class="navlinks">
+        <a href="index.html" data-page="index.html">Inicio</a>
+        <a href="tienda.html" data-page="tienda.html">Tienda</a>
+        <a href="tienda.html?cat=aceites">Aceites de motor</a>
+        <a href="tienda.html?cat=caja">Aceites de caja</a>
+        <a href="tienda.html?cat=industrial">Industriales</a>
+        <a href="nosotros.html" data-page="nosotros.html">Nosotros</a>
+        <a href="cotizar.html" data-page="cotizar.html">Cotizar</a>
+        <a href="seguimiento.html" data-page="seguimiento.html">Rastrear Pedido</a>
+        <a href="#contacto">Contacto</a>
+      </nav>
     </div>
   </div>
 </header>
@@ -92,6 +108,50 @@
   </div>
 </section> -->
 
+<!-- BENEFICIOS -->
+<div class="perks-wrap wrap rv"><div class="perks">
+  <div class="perk"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h12v10H2z"/><path d="M14 9h4l3 3v4h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg></i><div><b>Delivery en Lima y Callao</b><small>Gratis desde S/ 150 · 24–48 h</small></div></div>
+  <div class="perk"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5L15.5 10"/></svg></i><div><b>Pago seguro</b><small>Yape, BCP, BBVA o tarjeta</small></div></div>
+  <div class="perk"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg></i><div><b>Envíos a todo el Perú</b><small>Por agencia a provincias</small></div></div>
+  <div class="perk"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="14" width="4" height="6" rx="1.5"/><rect x="17.5" y="14" width="4" height="6" rx="1.5"/><path d="M19.5 20c0 1.2-1.5 2-4 2h-2"/></svg></i><div><b>Asesoría técnica</b><small>Elegimos el lubricante ideal</small></div></div>
+</div></div>
+
+<!-- CATEGORÍAS CON IMAGEN -->
+<section class="hm-sec" id="categorias"><div class="wrap">
+  <div class="hm-head rv"><div><span class="eyebrow">Nuestras líneas</span><h2>Todo para el <em>mantenimiento</em> de tu vehículo</h2></div>
+  <a class="hm-link" href="tienda.html">Ver toda la tienda →</a></div>
+  <div class="cat-tiles rv" id="cat-tiles"></div>
+</div></section>
+
+<!-- FLYERS POR MARCA -->
+<section class="hm-sec" id="marcas-destacadas"><div class="wrap">
+  <div class="hm-head rv"><div><span class="eyebrow">Marcas líderes</span><h2>Lubricantes que <em>mueven</em> tu negocio</h2></div>
+  <p>Mobil, Shell, Castrol, Vistony y Hyundai Xteer, en las presentaciones que tu taller o flota necesita.</p></div>
+  <div class="fly-grid rv" id="fly-grid"></div>
+</div></section>
+
+<!-- ASÍ DE FÁCIL -->
+<section class="steps-sec" id="como-comprar"><div class="wrap">
+  <div class="steps-head rv"><h2>Comprar en ICC es así de fácil</h2><p>Te acompañamos en todo el proceso para que tu compra sea rápida, segura y sin complicaciones.</p></div>
+  <div class="steps rv">
+    <article class="stp "><div class="stp-media" style="--s1:#0d63ad;--s2:#07213f"><span class="stp-n" style="--n:#f5b400">01</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg><img src="assets/home/paso-1.jpg" alt="" loading="lazy" onerror="this.remove()"></div>
+      <div class="stp-body"><h3>Elige tus productos</h3><p>Explora el catálogo con precios, filtra por marca y presentación, o pide tu cotización.</p><a class="ck-btn" href="tienda.html">Ir a la tienda</a></div></article>
+    <article class="stp hi"><div class="stp-media" style="--s1:#13803f;--s2:#07213f"><span class="stp-n" style="--n:#1b8a5a">02</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20"/><path d="M6 15h4"/></svg><img src="assets/home/paso-2.jpg" alt="" loading="lazy" onerror="this.remove()"></div>
+      <div class="stp-body"><h3>Paga como prefieras</h3><p>Yape, transferencia BCP o BBVA, o tarjeta. Pago seguro y confirmación por WhatsApp.</p><div class="ck-logos" id="steps-pay"></div></div></article>
+    <article class="stp "><div class="stp-media" style="--s1:#159de0;--s2:#0b3b6f"><span class="stp-n" style="--n:#2754c5">03</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h12v10H2z"/><path d="M14 9h4l3 3v4h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg><img src="assets/home/paso-3.jpg" alt="" loading="lazy" onerror="this.remove()"></div>
+      <div class="stp-body"><h3>Despachamos a todo el Perú</h3><p>Delivery en Lima y Callao (gratis desde S/ 150), recojo en tienda o envío por agencia a provincias.</p></div></article>
+    <article class="stp "><div class="stp-media" style="--s1:#0b3b6f;--s2:#041326"><span class="stp-n" style="--n:#f5b400">04</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="14" width="4" height="6" rx="1.5"/><rect x="17.5" y="14" width="4" height="6" rx="1.5"/><path d="M19.5 20c0 1.2-1.5 2-4 2h-2"/></svg><img src="assets/home/paso-4.jpg" alt="" loading="lazy" onerror="this.remove()"></div>
+      <div class="stp-body"><h3>Asesoría técnica especializada</h3><p>Te ayudamos a elegir el lubricante correcto para tu motor, tu flota o tu maquinaria.</p><a class="ck-btn ck-btn-ghost" target="_blank" rel="noopener" href="https://wa.me/51933795267?text=Hola%20ICC%20Negocios%2C%20necesito%20asesor%C3%ADa%20t%C3%A9cnica.">Hablar con un asesor</a></div></article>
+  </div>
+</div></section>
+
+<!-- PRODUCTOS DESTACADOS -->
+<section class="feat-sec" id="destacados"><div class="wrap">
+  <div class="hm-head rv"><div><span class="eyebrow">Catálogo</span><h2>Productos <em>destacados</em></h2></div><a class="hm-link" href="tienda.html">Ver todos los productos →</a></div>
+  <div class="feat-tabs rv" id="feat-tabs"></div>
+  <div class="feat-grid" id="feat-grid"><div class="hm-skel"></div><div class="hm-skel"></div><div class="hm-skel"></div><div class="hm-skel"></div></div>
+</div></section>
+
 <!-- BRAND MARQUEE -->
 <section class="brands-band" id="marcas">
   <div class="brands-head">
@@ -106,17 +166,6 @@
   </div>
 </section>
 
-<!-- CATEGORIES -->
-<section class="section" id="categorias">
-  <div class="wrap">
-    <div class="section-head">
-      <div class="eyebrow">Nuestras líneas</div>
-      <h2>Todo para el mantenimiento de tu vehículo</h2>
-      <p>Trabajamos con marcas reconocidas a nivel internacional, seleccionadas para talleres, lubricentros y flotas.</p>
-    </div>
-    <div class="cat-grid" id="cat-grid"></div>
-  </div>
-</section>
 
 <!-- WHY US -->
 <section class="why-band">
@@ -160,6 +209,12 @@
     <div class="test-grid" id="test-grid"></div>
   </div>
 </section>
+
+<!-- CTA -->
+<section class="cta-band"><div class="wrap cta-in">
+  <div><h2>¿Compras por <em>volumen</em>? Te armamos tu cotización</h2><p>Baldes, cilindros y flotas completas con atención personalizada. Cuéntanos qué necesitas y te respondemos por WhatsApp.</p></div>
+  <div class="cta-btns"><a class="ck-btn" href="cotizar.html">Solicitar cotización</a><a class="ck-btn ck-btn-ghost" target="_blank" rel="noopener" href="https://wa.me/51933795267?text=Hola%20ICC%20Negocios%2C%20quisiera%20una%20cotizaci%C3%B3n.">Escribir por WhatsApp</a></div>
+</div></section>
 
 <!-- FOOTER / CONTACTO -->
 <footer id="contacto">
@@ -277,5 +332,8 @@
 <script src="cart.js"></script>
 <script src="chat.js"></script>
 <script src="common.js"></script>
+<script src="header.js"></script>
+<script src="shared.js"></script>
+<script src="home.js"></script>
 </body>
 </html>

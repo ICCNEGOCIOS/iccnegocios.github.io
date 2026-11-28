@@ -19,8 +19,8 @@
       <span>📍 Av. Aviación 1240, La Victoria, Lima – Perú</span>
       <span>🕒 Lun a Vie, 9:00am – 6:00pm - Sáb 9:00am – 1:00pm</span>
     </div>
+    <div class="topbar-promo">🚚 Delivery gratis desde S/ 150 en Lima y Callao</div>
     <div class="topbar-right">
-      <a href="seguimiento.html">📦 Rastrear mi pedido</a>
       <a href="tel:+51933795267">📞 933 795 267</a>
       <a href="https://www.facebook.com/p/ICC-Negocios-SAC-61559050905706/" target="_blank" rel="noopener">Facebook</a>
       <a href="https://www.tiktok.com/@iccnegocios" target="_blank" rel="noopener">TikTok</a>
@@ -29,28 +29,43 @@
 </div>
 
 <!-- HEADER -->
-<header class="site">
-  <div class="wrap nav">
+<header class="site site-v2">
+  <div class="wrap hdr-main">
+    <button class="burger" id="burger" aria-label="Menú">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
     <a href="index.html" class="brand">
       <img src="assets/logo-icc.jpeg" alt="Logo ICC Negocios S.A.C.">
       <div class="brand-name">ICC NEGOCIOS<small>Inversiones Comerciales del Centro</small></div>
     </a>
-    <nav class="navlinks">
-      <a href="index.html" data-page="index.html">Inicio</a>
-      <a href="tienda.html" data-page="tienda.html">Tienda</a>
-      <a href="nosotros.html" data-page="nosotros.html">Nosotros</a>
-      <a href="cotizar.html" data-page="cotizar.html">Cotizar</a>
-      <a href="seguimiento.html" data-page="seguimiento.html">Rastrear Pedido</a>
-      <a href="#contacto">Contacto</a>
-    </nav>
-    <div class="nav-actions">
-      <button class="icon-btn" id="cart-toggle" aria-label="Ver carrito">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+    <form class="hdr-search" id="hdr-search" action="tienda.html" method="get" role="search" autocomplete="off">
+      <input type="search" name="q" id="hdr-q" placeholder="¿Qué lubricantes buscas? Ej.: 15W-40, Mobil, ATF…" aria-label="Buscar productos">
+      <button type="submit" aria-label="Buscar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg></button>
+      <div class="hdr-suggest" id="hdr-suggest" hidden></div>
+    </form>
+    <div class="hdr-actions">
+      <a class="hdr-act" href="seguimiento.html"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span><small>Seguir mi</small><b>Pedido</b></span></a>
+      <a class="hdr-act" href="https://wa.me/51933795267?text=Hola%20ICC%20Negocios%2C%20tengo%20una%20consulta." target="_blank" rel="noopener"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.85.5 3.58 1.36 5.07L2 22l5.2-1.44a9.87 9.87 0 0 0 4.84 1.24h.01c5.46 0 9.9-4.45 9.9-9.9 0-2.65-1.03-5.13-2.9-7C17.17 3.02 14.7 2 12.04 2zm5.8 14.1c-.24.68-1.42 1.3-1.96 1.38-.5.07-1.13.1-1.82-.12-.42-.13-.96-.31-1.65-.6-2.9-1.25-4.8-4.16-4.94-4.35-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.02-2.42.27-.29.58-.36.78-.36h.56c.18 0 .42-.07.66.5.24.58.83 2.01.9 2.16.07.14.12.31.02.5-.1.19-.14.31-.29.48l-.43.5c-.14.14-.29.3-.12.58.17.29.74 1.22 1.59 1.97 1.09.97 2.01 1.27 2.3 1.41.29.14.46.12.63-.07.17-.2.73-.85.92-1.14.19-.29.38-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.7-.17 1.38z"/></svg><span><small>Escríbenos</small><b>933 795 267</b></span></a>
+      <button class="hdr-cart" id="cart-toggle" aria-label="Ver carrito">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
         <span class="cart-count" id="cart-count">0</span>
+        <span class="hdr-cart-label"><small>Mi carrito</small><b id="hdr-total">S/ 0.00</b></span>
       </button>
-      <button class="burger" id="burger" aria-label="Menú">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-      </button>
+    </div>
+  </div>
+  <div class="hdr-nav">
+    <div class="wrap">
+      <nav class="navlinks">
+        <a href="index.html" data-page="index.html">Inicio</a>
+        <a href="tienda.html" data-page="tienda.html">Tienda</a>
+        <a href="tienda.html?cat=aceites">Aceites de motor</a>
+        <a href="tienda.html?cat=caja">Aceites de caja</a>
+        <a href="tienda.html?cat=industrial">Industriales</a>
+        <a href="nosotros.html" data-page="nosotros.html">Nosotros</a>
+        <a href="cotizar.html" data-page="cotizar.html">Cotizar</a>
+        <a href="seguimiento.html" data-page="seguimiento.html">Rastrear Pedido</a>
+        <a href="#contacto">Contacto</a>
+      </nav>
     </div>
   </div>
 </header>
@@ -187,6 +202,7 @@
 <script src="cart.js"></script>
 <script src="chat.js"></script>
 <script src="common.js"></script>
+<script src="header.js"></script>
 <script src="producto.js"></script>
 </body>
 </html>

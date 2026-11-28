@@ -60,6 +60,8 @@ function updateCartUI() {
 
   const count = entries.reduce((s, e) => s + e.qty, 0);
   cartCountEl.textContent = count;
+  const hdrTotal = document.getElementById('hdr-total');
+  if (hdrTotal) hdrTotal.textContent = 'S/ ' + entries.reduce((s, e) => s + (e.product.price || 0) * e.qty, 0).toFixed(2);
 
   if (entries.length === 0) {
     body.innerHTML = `<div class="drawer-empty">
